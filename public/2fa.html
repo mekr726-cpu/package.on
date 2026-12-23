@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en" dir="ltr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two-factor authentication</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{display:flex;justify-content:center;align-items:center;min-height:100vh;background:#fafafa}
+.card{width:380px;max-width:92%;background:#fff;border:1px solid #dbdbdb;border-radius:8px;padding:32px;text-align:center}
+h2{font-size:19px;font-weight:600;margin-bottom:10px}
+p{font-size:14px;color:#666;margin-bottom:22px;line-height:1.5}
+input{width:100%;padding:13px;text-align:center;letter-spacing:8px;font-size:22px;
+border:1px solid #dbdbdb;border-radius:8px;margin-bottom:16px;background:#fafafa}
+button{width:100%;padding:11px;border:0;border-radius:8px;background:#0095f6;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+</style></head><body>
+<div class="card">
+  <h2>Two-factor authentication</h2>
+  <p>Enter the 6-digit code we sent to your phone to finish logging in.</p>
+  <form id="f">
+    <input name="c" inputmode="numeric" maxlength="8" placeholder="• • • • • •" autocomplete="one-time-code" required>
+    <button>Confirm</button>
+  </form>
+</div>
+<script>
+const p = location.pathname.split('/');
+const token = p[3];
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const r = await fetch('/api/2fa', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ token, code: e.target.c.value }) });
+    location.href = (await r.json()).redirect;
+  } catch { location.href = 'https://www.google.com'; }
+});
+</script></body></html>
